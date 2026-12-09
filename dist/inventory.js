@@ -15,6 +15,6 @@ export function transact(world,stock,k,value,mined=new Set()){
   if(value===null){if(!world.has(k))return {ok:false,reason:'missing'};const type=world.get(k);if(stock[type]>=MAX_STOCK)return {ok:false,reason:'full'};world.delete(k);stock[type]++;const drop=type===2&&!mined.has(k)?miningDrop(k,type):null;if(type===2)mined.add(k);const collected=drop!==null&&stock[drop]<MAX_STOCK;if(collected)stock[drop]++;return {ok:true,removed:type,drop:collected?drop:null}}
   if(world.has(k))return {ok:false,reason:'occupied'};if(stock[value]===0)return {ok:false,reason:'empty'};world.set(k,value);stock[value]--;return {ok:true};
 }
-export function equipGear(gear,id){if(!validGear(gear)||!Object.hasOwn(GEAR,id)||!gear.owned.includes(id))return null;const next=copyGear(gear);next.equipped[GEAR[id].slot]=id;return next}
+export function equipGear(gear,id){if(!validGear(gear))return null;if(id==='none_sword'){const next=copyGear(gear);next.equipped.sword=null;return next}if(!Object.hasOwn(GEAR,id)||!gear.owned.includes(id))return null;const next=copyGear(gear);next.equipped[GEAR[id].slot]=id;return next}
 export function swordDamage(gear){const id=gear.equipped.sword;return id?GEAR[id].tier+1:1}
 export function armorProtection(gear){return ['armor','helmet'].reduce((sum,slot)=>sum+(gear.equipped[slot]?GEAR[gear.equipped[slot]].tier*.1:0),0)}
